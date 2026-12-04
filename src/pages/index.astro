@@ -213,48 +213,50 @@ const libros = lines.slice(1).map(line => {
       }
 
       .btn-carril {
-        position: absolute;
-        height: 82px;
-        width: auto;
-        background: white;
-        border: 2px solid #fff;
-        border-radius: 12px;
-        padding: 0;
-        cursor: pointer;
-        box-shadow: 0 4px 14px rgba(0,0,0,0.14);
-        right: -180px;
-        animation: viajarDerechaIzquierda 15s linear infinite;
-        transition: transform 0.2s ease;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        z-index: 5;
-      }
+  position: absolute;
+  height: 82px;
+  width: auto;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.16));
+  right: -220px;
+  animation: viajarDerechaIzquierda 18s linear infinite;
+  transition: transform 0.2s ease, filter 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  z-index: 5;
+}
 
-      .btn-carril img {
-        height: 100%;
-        width: auto;
-        object-fit: contain;
-        display: block;
-      }
+.btn-carril img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
 
-      .btn-carril:hover {
-        transform: scale(1.08);
-        animation-play-state: paused;
-      }
+.btn-carril:hover {
+  transform: scale(1.08);
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.24));
+  animation-play-state: paused;
+}
 
-      .btn-carril-somos {
-        animation-delay: 2s;
-      }
+.btn-carril-somos {
+  animation-delay: 2s;
+}
 
-      .btn-carril-hacemos {
-        animation-delay: 7s;
-      }
+.btn-carril-hacemos {
+  animation-delay: 8s;
+}
 
-      .btn-carril-deseamos {
-        animation-delay: 12s;
-      }
+.btn-carril-deseamos {
+  animation-delay: 14s;
+}
 
       .texto-maquina {
         font-family: 'Courier New', Courier, monospace;
