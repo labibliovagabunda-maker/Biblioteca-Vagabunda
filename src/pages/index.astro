@@ -45,27 +45,26 @@ const libros = lines.slice(1).map(line => {
       }
 
       .logo-cayendo {
-  position: fixed;
-  top: 0;
-  left: 20%;
-  width: 90px;
-  height: 90px;
-  object-fit: contain;
-  opacity: 1;
-  pointer-events: none;
-  transform: translateY(-140px);
-  will-change: transform, left;
-}
+        position: fixed;
+        top: 0;
+        left: 20%;
+        width: 90px;
+        height: 90px;
+        object-fit: contain;
+        opacity: 1;
+        pointer-events: none;
+        transform: translateY(-140px);
+        will-change: transform, left;
+      }
 
-@keyframes caerLogo {
-  0% {
-    transform: translateY(-140px) rotate(0deg);
-  }
-  100% {
-    transform: translateY(115vh) rotate(360deg);
-  }
-}
-      
+      @keyframes caerLogo {
+        0% {
+          transform: translateY(-140px) rotate(0deg);
+        }
+        100% {
+          transform: translateY(115vh) rotate(360deg);
+        }
+      }
 
       :root {
         --bg-color: #fcfbfa;
@@ -211,6 +210,63 @@ const libros = lines.slice(1).map(line => {
 
       .carrito-viajero-dos {
         animation-delay: 6s;
+      }
+
+      .btn-carril {
+        position: absolute;
+        height: 82px;
+        width: auto;
+        background: white;
+        border: 2px solid #fff;
+        border-radius: 12px;
+        padding: 0;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.14);
+        right: -180px;
+        animation: viajarDerechaIzquierda 15s linear infinite;
+        transition: transform 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        z-index: 5;
+      }
+
+      .btn-carril img {
+        height: 100%;
+        width: auto;
+        object-fit: contain;
+        display: block;
+      }
+
+      .btn-carril:hover {
+        transform: scale(1.08);
+        animation-play-state: paused;
+      }
+
+      .btn-carril-somos {
+        animation-delay: 2s;
+      }
+
+      .btn-carril-hacemos {
+        animation-delay: 7s;
+      }
+
+      .btn-carril-deseamos {
+        animation-delay: 12s;
+      }
+
+      .texto-maquina {
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 0.96rem;
+        line-height: 1.65;
+        color: #222222;
+        background: #faf8f5;
+        border: 1px dashed #d6cfc2;
+        border-radius: 10px;
+        padding: 1.2rem;
+        margin-top: 0.8rem;
+        white-space: pre-line;
       }
 
       @keyframes viajarDerechaIzquierda {
@@ -640,6 +696,15 @@ const libros = lines.slice(1).map(line => {
       <div class="carrito-viajero-container">
         <img src="/proximo_vagabundeo.png" alt="Próximo Vagabundeo" class="carrito-viajero" id="btnCarritoModal" title="Haz clic para ver en grande" />
         <img src="/proximo_vagabundeo_dic.png" alt="Próximo Vagabundeo Diciembre" class="carrito-viajero carrito-viajero-dos" id="btnCarritoModalDic" title="Haz clic para ver en grande" />
+        <button type="button" class="btn-carril btn-carril-somos" data-clave="somos" title="Somos">
+          <img src="/somos.png" alt="Somos" />
+        </button>
+        <button type="button" class="btn-carril btn-carril-hacemos" data-clave="hacemos" title="Hacemos">
+          <img src="/hacemos.png" alt="Hacemos" />
+        </button>
+        <button type="button" class="btn-carril btn-carril-deseamos" data-clave="deseamos" title="Deseamos">
+          <img src="/deseamos.png" alt="Deseamos" />
+        </button>
       </div>
 
       <section class="info-grid">
@@ -781,6 +846,14 @@ const libros = lines.slice(1).map(line => {
       </div>
     </div>
 
+    <div id="modalCarrilTexto" class="modal-overlay">
+      <div class="modal-content">
+        <button id="cerrarModalCarrilTexto" class="btn-close">&times;</button>
+        <h2 id="tituloModalCarril"></h2>
+        <div id="cuerpoModalCarril" class="texto-maquina"></div>
+      </div>
+    </div>
+
     <footer>
       <div class="footer-content">
         <h3>📬 Contáctanos</h3>
@@ -871,41 +944,84 @@ const libros = lines.slice(1).map(line => {
         window.addEventListener('click', (e) => { if (e.target === modalCarritoDic) { modalCarritoDic.style.display = 'none'; } });
       }
 
+      const textosCarril = {
+        somos: {
+          titulo: '✨ Somos',
+          texto: 'La Biblioteca Vagabunda: Lecturas LGBT+ en movimiento. Un archivo vivo y un carrito viajero en la Ciudad de México que acerca literatura, poesía, teoría cuir y fanzines independientes desde miradas afirmativas y comunitarias.'
+        },
+        hacemos: {
+          titulo: '🚚 Hacemos',
+          texto: 'Movemos lecturas libres en sitio, préstamos comunitarios a domicilio con puntos de entrega y espacios aliados, talleres de escritura, activaciones culturales y asesorías o espacios de lectura para escuelas, espacios educativos y proyectos aliados.'
+        },
+        deseamos: {
+          titulo: '🌱 Deseamos',
+          texto: 'Seguir tejiendo redes de cuidado y lectura accesible, sostener pagos justos para artistas y facilitadores LGBT+, ampliar nuestro acervo y fanzines comunitarios, y abrir más puntos de encuentro donde leer y compartir sea libre y digno.'
+        }
+      };
+
+      const modalCarrilTexto = document.getElementById('modalCarrilTexto');
+      const cerrarModalCarrilTexto = document.getElementById('cerrarModalCarrilTexto');
+      const tituloModalCarril = document.getElementById('tituloModalCarril');
+      const cuerpoModalCarril = document.getElementById('cuerpoModalCarril');
+
+      document.querySelectorAll('.btn-carril').forEach((boton) => {
+        boton.addEventListener('click', () => {
+          const clave = boton.getAttribute('data-clave');
+          const info = textosCarril[clave];
+          if (info && modalCarrilTexto && tituloModalCarril && cuerpoModalCarril) {
+            tituloModalCarril.textContent = info.titulo;
+            cuerpoModalCarril.textContent = info.texto;
+            modalCarrilTexto.style.display = 'flex';
+          }
+        });
+      });
+
+      if (cerrarModalCarrilTexto && modalCarrilTexto) {
+        cerrarModalCarrilTexto.addEventListener('click', () => {
+          modalCarrilTexto.style.display = 'none';
+        });
+        window.addEventListener('click', (e) => {
+          if (e.target === modalCarrilTexto) {
+            modalCarrilTexto.style.display = 'none';
+          }
+        });
+      }
+
       window.filtrar = filtrar;
       window.buscarLibros = buscarLibros;
 
       const imagenesLluvia = ['/aliados1.png'];
-const contenedorLluvia = document.getElementById('lluviaLogos');
+      const contenedorLluvia = document.getElementById('lluviaLogos');
 
-if (contenedorLluvia) {
-  contenedorLluvia.innerHTML = '';
+      if (contenedorLluvia) {
+        contenedorLluvia.innerHTML = '';
 
-  const img = document.createElement('img');
-  img.src = imagenesLluvia[0];
-  img.alt = '';
-  img.className = 'logo-cayendo';
-  contenedorLluvia.appendChild(img);
+        const img = document.createElement('img');
+        img.src = imagenesLluvia[0];
+        img.alt = '';
+        img.className = 'logo-cayendo';
+        contenedorLluvia.appendChild(img);
 
-  const configurarCaida = () => {
-    const left = 8 + Math.random() * 78;
-    const duracion = 10 + Math.random() * 4;
-    const tamano = 85 + Math.random() * 15;
+        const configurarCaida = () => {
+          const left = 8 + Math.random() * 78;
+          const duracion = 10 + Math.random() * 4;
+          const tamano = 85 + Math.random() * 15;
 
-    img.style.left = `${left}%`;
-    img.style.width = `${tamano}px`;
-    img.style.height = `${tamano}px`;
-    img.style.animation = 'none';
+          img.style.left = `${left}%`;
+          img.style.width = `${tamano}px`;
+          img.style.height = `${tamano}px`;
+          img.style.animation = 'none';
 
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        img.style.animation = `caerLogo ${duracion}s linear 1 forwards`;
-      });
-    });
-  };
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              img.style.animation = `caerLogo ${duracion}s linear 1 forwards`;
+            });
+          });
+        };
 
-  img.addEventListener('animationend', configurarCaida);
-  configurarCaida();
-}
+        img.addEventListener('animationend', configurarCaida);
+        configurarCaida();
+      }
     </script>
   </body>
 </html>
