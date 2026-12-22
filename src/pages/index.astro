@@ -771,26 +771,26 @@ const libros = lines.slice(1).map(line => {
             <p>Aquí puedes consultar algunos de nuestros encuentros:</p>
             
             <div class="flyers-grid">
-  <div class="flyer-item">
-    <img src="/flyers/activacion-1.jpeg" alt="Flyer evento 1" />
-    <p class="flyer-caption">septiembre 2026</p>
-  </div>
+              <div class="flyer-item">
+                <img src="/flyers/activacion-1.jpeg" alt="Flyer evento 1" />
+                <p class="flyer-caption">septiembre 2026</p>
+              </div>
 
-  <div class="flyer-item">
-    <img src="/flyers/activacion-2.jpeg" alt="Flyer evento 2" />
-    <p class="flyer-caption">noviembre 2026</p>
-  </div>
+              <div class="flyer-item">
+                <img src="/flyers/activacion-2.jpeg" alt="Flyer evento 2" />
+                <p class="flyer-caption">noviembre 2026</p>
+              </div>
 
-  <div class="flyer-item">
-    <img src="/flyers/activacion-3.png" alt="Flyer activación diciembre 2026" />
-    <p class="flyer-caption">diciembre 2026</p>
-  </div>
+              <div class="flyer-item">
+                <img src="/flyers/activacion-3.png" alt="Flyer activación diciembre 2026" />
+                <p class="flyer-caption">diciembre 2026</p>
+              </div>
 
-  <div class="flyer-item">
-    <img src="/flyers/activacion-4.png" alt="Flyer activación diciembre 2026" />
-    <p class="flyer-caption">diciembre 2026</p>
-  </div>
-</div>
+              <div class="flyer-item">
+                <img src="/flyers/activacion-4.png" alt="Flyer activación diciembre 2026" />
+                <p class="flyer-caption">diciembre 2026</p>
+              </div>
+            </div>
 
             <div class="modal-footer-contact" style="margin-top: 2rem;">
               <p>¿Quieres organizar una activación o taller con nosotres? Escríbenos a <strong>la.biblio.vagabunda@gmail.com</strong> o por Instagram.</p>
@@ -817,7 +817,7 @@ const libros = lines.slice(1).map(line => {
 
       <div class="grid" id="grid-libros">
         {libros.map((libro) => (
-          <div class="card" data-estado={libro.esPrestado ? 'prestado' : 'disponible'} data-titulo={libro.titulo.toLowerCase()} data-autor={libro.autorx.toLowerCase()}>
+          <div class="card" data-codigo={libro.codigo} data-estado={libro.esPrestado ? 'prestado' : 'disponible'} data-titulo={libro.titulo.toLowerCase()} data-autor={libro.autorx.toLowerCase()}>
             <img src={libro.foto} alt={libro.titulo} onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'280\'><rect width=\'100%\' height=\'100%\' fill=\'%23f4f1ea\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23888\' font-size=\'14\' font-family=\'sans-serif\'>Imagen en espera</text></svg>';" />
             <div class="card-content">
               <div class="tags">
@@ -866,6 +866,8 @@ const libros = lines.slice(1).map(line => {
     </footer>
 
     <script>
+      const URL_CATALOGO_SHEET = 'https://script.google.com/macros/s/AKfycbxYiNQzenn0cqixjcCuQ1Mlo7d7GuocjUv4ttPRz2srZ4xfIv0C1ImwKwqcUoakSPni/exec';
+
       let filtroActual = 'todos';
 
       function filtrar(tipo, e) {
@@ -897,6 +899,48 @@ const libros = lines.slice(1).map(line => {
             tarjeta.style.display = 'none';
           }
         });
+      }
+
+      async function sincronizarEstadosDesdeSheet() {
+        try {
+          const res = await fetch(URL_CATALOGO_SHEET, { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          const lista = Array.isArray(data.libros) ? data.libros : (Array.isArray(data) ? data : []);
+          if (!lista.length) return;
+
+          const mapaEstados = new Map();
+          lista.forEach((item) => {
+            const codigo = String(item.codigo ?? '').trim();
+            if (!codigo) return;
+            const estadoRaw = String(item.estado ?? 'Disponible').trim().toLowerCase();
+            const esPrestado =
+              estadoRaw.includes('prestamo') ||
+              estadoRaw.includes('préstamo') ||
+              estadoRaw.includes('prestado');
+            mapaEstados.set(codigo, esPrestado);
+          });
+
+          document.querySelectorAll('.card').forEach((tarjeta) => {
+            const codigo = (tarjeta.getAttribute('data-codigo') || '').trim();
+            if (!mapaEstados.has(codigo)) return;
+
+            const esPrestado = mapaEstados.get(codigo);
+            const nuevoEstado = esPrestado ? 'prestado' : 'disponible';
+            tarjeta.setAttribute('data-estado', nuevoEstado);
+
+            const badge = tarjeta.querySelector('.badge-estado');
+            if (badge) {
+              badge.classList.remove('disponible', 'prestado');
+              badge.classList.add(nuevoEstado);
+              badge.textContent = esPrestado ? 'En préstamo' : 'Disponible';
+            }
+          });
+
+          aplicarFiltros();
+        } catch (_err) {
+          // Si no hay conexión o el Sheet tarda, se queda el estado del CSV de respaldo
+        }
       }
 
       const btnMembresia = document.getElementById('btnMembresia');
@@ -982,6 +1026,8 @@ Queremos seguir tejiendo redes, en nuestras calles y en toda Latinoamérica dond
 
       window.filtrar = filtrar;
       window.buscarLibros = buscarLibros;
+
+      sincronizarEstadosDesdeSheet();
 
       const imagenesLluvia = ['/aliados1.png'];
       const contenedorLluvia = document.getElementById('lluviaLogos');
